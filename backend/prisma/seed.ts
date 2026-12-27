@@ -51,6 +51,7 @@ async function main() {
         githubUrl: p.githubUrl,
         liveUrl: p.liveUrl,
         detailUrl: p.detailUrl,
+        detailLabel: p.detailLabel,
         featured: p.featured ?? false,
         order: i,
         detail: detail
@@ -100,6 +101,7 @@ async function main() {
         githubUrl: p.githubUrl,
         liveUrl: p.liveUrl,
         detailUrl: p.detailUrl,
+        detailLabel: p.detailLabel,
         featured: p.featured ?? false,
         order: i,
         detail: detail
