@@ -2,6 +2,18 @@ import { Project } from '../types';
 
 export const projects: Project[] = [
   {
+    id: "rebreaker-reloaded",
+    title: "Rebreaker Reloaded",
+    category: "game",
+    image: "/assets/RebreakerReloaded/title_art.webp",
+    description: "Release v1.1.0 en C++20 & SFML 3 sur le SDK standalone RebreakerEngine : TV CRT 1980s, Story Zone 1 + Boss Plasma Dreadnought, Endless Roguelite, Level Editor, Strix Vault et 254 tests unitaires.",
+    technologies: ["C++20", "SFML 3", "RebreakerEngine", "ECS", "Shaders GLSL"],
+    githubUrl: "https://github.com/PASCAL-Noa/REBREAKER-Reloaded",
+    detailUrl: "#/project/rebreaker-reloaded",
+    detailLabel: "Allumer la TV CRT",
+    featured: true
+  },
+  {
     id: "rebreaker",
     title: "Rebreaker",
     category: "game",
