@@ -19,31 +19,32 @@ export const projectDetails: Record<string, ProjectDetailData> = {
   "rebreaker-reloaded": {
     "projectId": "rebreaker-reloaded",
     "title": "Rebreaker Reloaded",
-    "banner": "/assets/RebreakerReloaded/banner.jpg",
-    "description": "<strong>Rebreaker Reloaded</strong> est la réinvention complète en solo de mon projet de Bachelor Rebreaker, bâtie de zéro en <strong>C++20</strong> avec <strong>SFML 3.0.2</strong>.<br><br>Son interface emblématique plonge le joueur dans un <strong>téléviseur CRT en bois des années 1980</strong> doté de molettes rotatives physiques, d'une grille de chaînes inspirée de la Wii, de 9 shaders GLSL cathodiques et d'une séquence d'extinction CRT en 3 phases.<br><br>Sous le capot, le jeu repose sur un moteur maison en 5 modules découplés (Core, Render, Audio, Engine ECS Sparse-Set, Game), 12 power-ups améliorables en Workshop, 3 capacités Ultimes, un Level Maker et une suite de 155 tests unitaires doctest (2 122 assertions).",
-    "duration": "~7 mois (240+ commits)",
+    "banner": "/assets/RebreakerReloaded/title_art.webp",
+    "description": "<strong>Rebreaker Reloaded (v1.1.0)</strong> est la réinvention complète en solo de mon projet de Bachelor Rebreaker, bâtie en <strong>C++20</strong> et <strong>SFML 3</strong> sur mon moteur 2D standalone <strong>RebreakerEngine</strong>.<br><br>Son interface plonge le joueur dans un <strong>téléviseur CRT en bois des années 1980</strong> (9 chaînes animées, 10 shaders GLSL, détection auto AZERTY/QWERTY et support manette complet). Il réunit un <strong>Story Mode Zone 1</strong> (9 niveaux + Boss multi-phases <strong>Plasma Dreadnought</strong>), un mode <strong>Endless Roguelite</strong>, un <strong>Level Editor & Strix Vault</strong>, un <strong>Workshop multi-stats</strong> (13 power-ups, 3 ultimates, 4 perks Endless), un <strong>Garage</strong> de 62 cosmétiques, 22 succès et des mini-jeux secrets.<br><br>Distribué en releases précompilées <strong>Windows / Linux / macOS</strong>, validé par <strong>254 tests unitaires doctest</strong> et documenté via Doxygen.",
+    "duration": "~8 mois (311 commits · v1.1.0)",
     "team": "PASCAL Noa (Solo)",
     "tags": [
       { "label": "Personnel", "variant": "purple" },
+      { "label": "v1.1.0", "variant": "default" },
       { "label": "C++20", "variant": "default" },
       { "label": "SFML 3", "variant": "default" },
-      { "label": "ECS Maison", "variant": "default" },
-      { "label": "Shaders GLSL", "variant": "default" },
-      { "label": "155 Tests", "variant": "default" }
+      { "label": "RebreakerEngine SDK", "variant": "default" },
+      { "label": "10 Shaders GLSL", "variant": "default" },
+      { "label": "254 Tests", "variant": "default" }
     ],
-    "downloadUrl": "https://github.com/PASCAL-Noa/REBREAKER-Reloaded",
-    "downloadLabel": "Voir le dépôt GitHub",
-    "docUrl": "https://github.com/PASCAL-Noa/REBREAKER-Reloaded/tree/main/Docs",
-    "docLabel": "Documentation Technique",
+    "downloadUrl": "https://github.com/PASCAL-Noa/REBREAKER-Reloaded/releases/latest",
+    "downloadLabel": "Télécharger v1.1.0",
+    "docUrl": "https://pascal-noa.github.io/REBREAKER-Reloaded/",
+    "docLabel": "Documentation Doxygen",
     "media": [
       {
         "type": "image",
-        "src": "/assets/RebreakerReloaded/banner.jpg",
-        "alt": "Rebreaker Reloaded — Téléviseur CRT 1980s et arène néon"
+        "src": "/assets/RebreakerReloaded/title_art.webp",
+        "alt": "Rebreaker Reloaded — Key art officielle"
       }
     ],
     "thumbnails": [
-      "/assets/RebreakerReloaded/banner.jpg"
+      "/assets/RebreakerReloaded/title_art.webp"
     ]
   },
   "rebreaker": {

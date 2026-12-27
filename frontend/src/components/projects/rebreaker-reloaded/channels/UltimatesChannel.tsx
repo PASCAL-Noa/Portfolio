@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { getPreviewVideoUrl, ULTIMATES } from '../data';
 import { CrtPreviewMonitor } from '../CrtPreviewMonitor';
+import { Shield } from 'lucide-react';
 
 interface UltimatesChannelProps {
   volume: number;
@@ -72,12 +73,15 @@ export const UltimatesChannel: React.FC<UltimatesChannelProps> = ({
           />
         </div>
 
-        <div className="lg:col-span-5 space-y-4">
+        <div className="lg:col-span-5 space-y-3.5">
           <div className="space-y-1.5">
             <h3 className="rr-font-retro text-3xl text-white leading-none">
               {activeUlt.name}
             </h3>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <p className="text-[11px] font-medium" style={{ color: activeUlt.color }}>
+              {activeUlt.unlockNote}
+            </p>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed pt-0.5">
               {activeUlt.description}
             </p>
           </div>
@@ -95,6 +99,15 @@ export const UltimatesChannel: React.FC<UltimatesChannelProps> = ({
             </div>
             <p className="text-xs sm:text-sm text-slate-100 leading-relaxed">
               {activeLevelDescription}
+            </p>
+          </div>
+
+          {/* v1.1.0 Active Ultimate Ball Protection */}
+          <div className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 flex items-start gap-2.5">
+            <Shield className="w-4 h-4 text-[#50dcff] shrink-0 mt-0.5" />
+            <p className="text-[11px] text-slate-300 leading-relaxed">
+              Tant qu&apos;un Ultime est actif, le bas de l&apos;arène renvoie automatiquement les
+              balles pour éviter toute perte de vie pendant la séquence.
             </p>
           </div>
         </div>

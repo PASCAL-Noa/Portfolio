@@ -1,5 +1,11 @@
 export type ChannelId = 1 | 2 | 3 | 4;
 
+export const REBREAKER_VERSION = 'v1.1.0';
+export const REBREAKER_GITHUB_URL = 'https://github.com/PASCAL-Noa/REBREAKER-Reloaded';
+export const REBREAKER_RELEASES_URL =
+  'https://github.com/PASCAL-Noa/REBREAKER-Reloaded/releases/latest';
+export const REBREAKER_DOXYGEN_URL = 'https://pascal-noa.github.io/REBREAKER-Reloaded/';
+
 export interface TvChannelMeta {
   id: ChannelId;
   code: string;
@@ -34,7 +40,58 @@ export const TV_CHANNELS: TvChannelMeta[] = [
   },
 ];
 
+export interface GameScreenshot {
+  id: string;
+  src: string;
+  title: string;
+  caption: string;
+}
+
+export const GAME_SCREENSHOTS: GameScreenshot[] = [
+  {
+    id: 'main',
+    src: '/assets/RebreakerReloaded/screenshots/main.webp',
+    title: 'Menu TV CRT',
+    caption: 'Grille 9 chaînes avec aperçus animés, molettes rotatives et notes musicales',
+  },
+  {
+    id: 'lvl1',
+    src: '/assets/RebreakerReloaded/screenshots/lvl1.webp',
+    title: 'Story 1-3 · Ville Néon',
+    caption: 'Zone 1 Acte I : parallaxe urbaine, tourelles, bumpers orbitaux et HUD arcade',
+  },
+  {
+    id: 'lvl2',
+    src: '/assets/RebreakerReloaded/screenshots/lvl2.webp',
+    title: 'Story 1-4 · Orbite',
+    caption: 'Zone 1 Acte II : haute atmosphère, satellites, vaisseaux et fissures dynamiques',
+  },
+  {
+    id: 'lvl3',
+    src: '/assets/RebreakerReloaded/screenshots/lvl3.webp',
+    title: 'Boss 1-B · Plasma Dreadnought',
+    caption: 'Combat spatial multi-phases : gravité, météores, bumpers hex et cœur exposé',
+  },
+  {
+    id: 'editor',
+    src: '/assets/RebreakerReloaded/screenshots/lvl-edit.webp',
+    title: 'Level Editor & Strix Vault',
+    caption: '9 briques, 6 mobs, durabilité 1-9 PV, lumières 2D et niveaux Story remixables',
+  },
+  {
+    id: 'profile',
+    src: '/assets/RebreakerReloaded/screenshots/profile.webp',
+    title: 'Garage & Profil',
+    caption: '62 cosmétiques (palettes, raquettes, balles, traînées, explosions) et 22 succès',
+  },
+];
+
 export type PowerUpCategory = 'ball' | 'paddle' | 'tactical';
+
+export interface PowerUpStatTrack {
+  label: string;
+  values: string[];
+}
 
 export interface PowerUpSpec {
   id: string;
@@ -42,9 +99,9 @@ export interface PowerUpSpec {
   category: PowerUpCategory;
   accent: string;
   sprite: string;
-  previewSlug: string;
+  previewSlug?: string;
   effect: string;
-  levelDetails: [string, string, string, string, string];
+  stats: PowerUpStatTrack[];
 }
 
 export const getPreviewVideoUrl = (slug: string, level: number): string => {
@@ -61,13 +118,14 @@ export const POWER_UPS: PowerUpSpec[] = [
     sprite: '/assets/RebreakerReloaded/workshop/badge_storm.png',
     previewSlug: 'storm',
     effect:
-      'Déclenche des éclairs ciblant les briques dans un rayon de 55 px et se propage via les briques en métal conductrices.',
-    levelDetails: [
-      '1 éclair · 2 dégâts par impact (rayon 55 px)',
-      '2 éclairs successifs · 2 dégâts par impact',
-      '3 éclairs successifs · 2 dégâts par impact',
-      '3 éclairs surchargés · 3 dégâts par impact',
-      'Mode Tempête : 60 frappes continues sur 10s (cadence 0.16s)',
+      'Frappe d’éclairs conducteurs à travers le métal avec passif Surcharge sur la balle et la raquette.',
+    stats: [
+      { label: 'Éclairs', values: ['1 frappe', '2 frappes', '3 frappes', '4 frappes', '5 frappes'] },
+      { label: 'Dégâts', values: ['2 PV', '3 PV', '4 PV', '5 PV', '6 PV'] },
+      {
+        label: 'Surcharge',
+        values: ['15 % · 5 s', '18 % · 7 s', '21 % · 10 s', '24 % · 12 s', '27 % · 15 s'],
+      },
     ],
   },
   {
@@ -77,13 +135,11 @@ export const POWER_UPS: PowerUpSpec[] = [
     accent: '#ff4614',
     sprite: '/assets/RebreakerReloaded/workshop/badge_fireball.png',
     previewSlug: 'fireball',
-    effect: 'Embrase la balle et déclenche une explosion de zone à l’impact, capable de briser le métal.',
-    levelDetails: [
-      'Rayon d’explosion : 110 px · Taille de balle : 130 %',
-      'Rayon d’explosion : 135 px · Taille de balle : 145 %',
-      'Rayon d’explosion : 160 px · Taille de balle : 160 %',
-      'Rayon d’explosion : 185 px · Taille de balle : 175 %',
-      'Rayon d’explosion : 210 px · Taille de balle : 190 %',
+    effect: 'Embrase la balle avec explosion de zone à l’impact, capable de briser le métal.',
+    stats: [
+      { label: 'Rayon AoE', values: ['110 px', '135 px', '160 px', '185 px', '210 px'] },
+      { label: 'Dégâts', values: ['2 PV', '3 PV', '4 PV', '5 PV', '6 PV'] },
+      { label: 'Durée', values: ['6 s', '8 s', '12 s', '14 s', '20 s'] },
     ],
   },
   {
@@ -94,13 +150,10 @@ export const POWER_UPS: PowerUpSpec[] = [
     sprite: '/assets/RebreakerReloaded/workshop/badge_bigball.png',
     previewSlug: 'bigball',
     effect:
-      'Agrandit la balle pour traverser et briser les briques classiques en un coup (rebondit sur le métal).',
-    levelDetails: [
-      'Taille : 140 % · Durée : 10s · Traverse les briques classiques en 1 coup',
-      'Taille : 160 % · Durée : 11.5s · Traverse les briques classiques en 1 coup',
-      'Taille : 180 % · Durée : 13s · Traverse les briques classiques en 1 coup',
-      'Taille : 200 % · Durée : 14.5s · Traverse les briques classiques en 1 coup',
-      'Taille : 220 % · Durée : 16s · Traverse les briques classiques en 1 coup',
+      'Sphère cinétique massive qui traverse et brise les briques classiques en un coup (rebondit sur le métal).',
+    stats: [
+      { label: 'Rayon', values: ['+100 %', '+125 %', '+150 %', '+175 %', '+200 %'] },
+      { label: 'Durée (6 niv.)', values: ['10 s', '12 s', '15 s', '17 s', '19 s', '24 s'] },
     ],
   },
   {
@@ -110,13 +163,10 @@ export const POWER_UPS: PowerUpSpec[] = [
     accent: '#00dcff',
     sprite: '/assets/RebreakerReloaded/workshop/badge_multiball.png',
     previewSlug: 'multiball',
-    effect: 'Divise chaque balle active selon un angle d’éjection de ±30° (cap 12 balles).',
-    levelDetails: [
-      '+2 balles par division (3 balles au départ)',
-      '+3 balles par division (4 balles au départ)',
-      '+4 balles par division (5 balles au départ)',
-      '+5 balles par division (6 balles au départ)',
-      '+6 balles par division (atteint rapidement la limite de 12 balles)',
+    effect: 'Divise chaque balle active selon un angle d’éjection de ±30°.',
+    stats: [
+      { label: 'Balles', values: ['+2 balles', '+3 balles', '+4 balles', '+5 balles', '+6 balles'] },
+      { label: 'Plafond', values: ['12 max', '13 max', '14 max', '15 max', '20 max'] },
     ],
   },
   {
@@ -126,13 +176,12 @@ export const POWER_UPS: PowerUpSpec[] = [
     accent: '#f5af28',
     sprite: '/assets/RebreakerReloaded/workshop/badge_sticky.png',
     previewSlug: 'sticky',
-    effect: 'Retient la balle sur la raquette (jusqu’à 3s) et applique un boost de vitesse au lancer.',
-    levelDetails: [
-      'Durée : 12s · Boost de relance rythmique : +25 %',
-      'Durée : 14s · Boost de relance rythmique : +40 %',
-      'Durée : 16s · Boost de relance rythmique : +55 %',
-      'Durée : 18s · Boost de relance rythmique : +70 %',
-      'Durée : 20s · Boost de relance rythmique : +85 %',
+    effect:
+      'Retient la balle sur la raquette (3 s max) avec relance rythmique boostée et perforation de briques.',
+    stats: [
+      { label: 'Durée', values: ['12 s', '14 s', '16 s', '18 s', '20 s'] },
+      { label: 'Boost', values: ['+25 %', '+40 %', '+55 %', '+70 %', '+85 %'] },
+      { label: 'Perforation', values: ['≤ 1 PV', '≤ 2 PV', '≤ 3 PV', '≤ 4 PV', '≤ 5 PV'] },
     ],
   },
   {
@@ -142,13 +191,10 @@ export const POWER_UPS: PowerUpSpec[] = [
     accent: '#00f0ff',
     sprite: '/assets/RebreakerReloaded/workshop/badge_barrier.png',
     previewSlug: 'barrier',
-    effect: 'Déploie un champ de force au bas de l’arène pour renvoyer les balles perdues.',
-    levelDetails: [
-      '1 sauvetage · Durée : 15s',
-      '2 sauvetages · Durée : 17.5s',
-      '3 sauvetages · Durée : 20s',
-      '4 sauvetages · Durée : 22.5s',
-      '5 sauvetages · Durée : 25s',
+    effect: 'Déploie un champ de force laser au bas de l’arène pour renvoyer les balles perdues.',
+    stats: [
+      { label: 'Durée', values: ['15 s', '20 s', '25 s', '30 s', 'Infinie'] },
+      { label: 'Charges', values: ['1 save', '2 saves', '3 saves', '4 saves', '5 saves'] },
     ],
   },
   {
@@ -158,13 +204,11 @@ export const POWER_UPS: PowerUpSpec[] = [
     accent: '#dc3cff',
     sprite: '/assets/RebreakerReloaded/workshop/badge_magnet.png',
     previewSlug: 'magnet',
-    effect: 'Attire les capsules bonus et courbe la trajectoire de la balle vers la raquette.',
-    levelDetails: [
-      'Durée : 10s · Attraction balle : 240 px/s² · Capsules : 380 px/s',
-      'Durée : 12.5s · Attraction balle : 320 px/s² · Capsules : 450 px/s',
-      'Durée : 15s · Attraction balle : 400 px/s² · Capsules : 520 px/s',
-      'Durée : 17.5s · Attraction balle : 480 px/s² · Capsules : 590 px/s',
-      'Durée : 20s · Attraction balle : 560 px/s² · Capsules : 660 px/s',
+    effect: 'Attire les capsules bonus et courbe la trajectoire des balles vers la raquette.',
+    stats: [
+      { label: 'Durée', values: ['10 s', '12 s', '15 s', '17 s', '20 s'] },
+      { label: 'Capsules', values: ['380 px/s', '480 px/s', '580 px/s', '700 px/s', '840 px/s'] },
+      { label: 'Balles', values: ['240 force', '360 force', '500 force', '680 force', '920 force'] },
     ],
   },
   {
@@ -174,13 +218,15 @@ export const POWER_UPS: PowerUpSpec[] = [
     accent: '#a0f0ff',
     sprite: '/assets/RebreakerReloaded/workshop/badge_ghost.png',
     previewSlug: 'ghostball',
-    effect: 'Rend la balle immortelle et lui permet de traverser les briques en phase sélective.',
-    levelDetails: [
-      'Durée : 5s · 1 dégât par brique traversée',
-      'Durée : 6s · 1 dégât par brique traversée',
-      'Durée : 7s · 2 dégâts par brique traversée',
-      'Durée : 8s · 2 dégâts par brique traversée',
-      'Durée : 9s · 3 dégâts par brique traversée',
+    effect:
+      'Phase spectrale : la balle traverse le métal, la raquette esquive les projectiles et ré-infuse la balle.',
+    stats: [
+      { label: 'Balle', values: ['5 s', '6 s', '7 s', '8 s', '10 s'] },
+      { label: 'Raquette', values: ['5 s', '6 s', '7 s', '8 s', '10 s'] },
+      {
+        label: 'Perforation (6 niv.)',
+        values: ['2 briques', '3 briques', '5 briques', '6 briques', '7 briques', '9 briques'],
+      },
     ],
   },
   {
@@ -190,13 +236,12 @@ export const POWER_UPS: PowerUpSpec[] = [
     accent: '#b446ff',
     sprite: '/assets/RebreakerReloaded/workshop/badge_tempo.png',
     previewSlug: 'tempo',
-    effect: 'Accélère fortement la balle en phase offensive et la ralentit à 280 px/s à l’approche de la raquette.',
-    levelDetails: [
-      'Balle : +60 % (960 px/s) · Raquette : +10 % · Durée : 10s',
-      'Balle : +80 % (1080 px/s) · Raquette : +20 % · Durée : 11s',
-      'Balle : +100 % (1200 px/s) · Raquette : +30 % · Durée : 12s',
-      'Balle : +120 % (1320 px/s) · Raquette : +40 % · Durée : 13s',
-      'Balle : +140 % (1440 px/s) · Raquette : +50 % · Durée : 14s',
+    effect:
+      'Accélère balle et raquette en phase offensive puis ralentit la balle à 280 px/s à l’approche de la raquette.',
+    stats: [
+      { label: 'Durée', values: ['10 s', '11 s', '13 s', '14 s', '16 s'] },
+      { label: 'Balle', values: ['+60 %', '+80 %', '+100 %', '+120 %', '+140 %'] },
+      { label: 'Raquette', values: ['+10 %', '+20 %', '+30 %', '+40 %', '+50 %'] },
     ],
   },
   {
@@ -207,12 +252,13 @@ export const POWER_UPS: PowerUpSpec[] = [
     sprite: '/assets/RebreakerReloaded/workshop/badge_expand.png',
     previewSlug: 'expand',
     effect: 'Élargit la raquette et augmente la chance de faire tomber des capsules bonus.',
-    levelDetails: [
-      'Largeur ×1.20 (144 px) · Durée : 10s · 10 % drop (1 bonus)',
-      'Largeur ×1.40 (168 px) · Durée : 12s · 20 % drop (1 bonus)',
-      'Largeur ×1.60 (192 px) · Durée : 14s · 30 % drop (2 bonus simultanés)',
-      'Largeur ×1.80 (216 px) · Durée : 16s · 40 % drop (2 bonus simultanés)',
-      'Largeur ×2.00 (240 px) · Durée : 18s · 50 % drop (3 bonus simultanés)',
+    stats: [
+      { label: 'Durée', values: ['10 s', '12 s', '15 s', '17 s', '20 s'] },
+      { label: 'Largeur', values: ['+20 %', '+40 %', '+60 %', '+80 %', '+100 %'] },
+      {
+        label: 'Drop bonus',
+        values: ['10 % (cap 1)', '20 % (cap 1)', '30 % (cap 2)', '40 % (cap 2)', '50 % (cap 3)'],
+      },
     ],
   },
   {
@@ -222,13 +268,15 @@ export const POWER_UPS: PowerUpSpec[] = [
     accent: '#ff3c3c',
     sprite: '/assets/RebreakerReloaded/workshop/badge_shrink.png',
     previewSlug: 'shrink',
-    effect: 'Mode Agilité : réduit la largeur à ×0.65 (78 px) en échange d’une vitesse de raquette décuplée.',
-    levelDetails: [
-      'Vitesse raquette +20 % (840 px/s) · Durée : 10s · 10 % drop (1 bonus)',
-      'Vitesse raquette +40 % (980 px/s) · Durée : 12s · 20 % drop (1 bonus)',
-      'Vitesse raquette +60 % (1120 px/s) · Durée : 14s · 30 % drop (2 bonus)',
-      'Vitesse raquette +80 % (1260 px/s) · Durée : 16s · 40 % drop (2 bonus)',
-      'Vitesse raquette +100 % (1400 px/s) · Durée : 18s · 50 % drop (3 bonus)',
+    effect:
+      'Mode Agilité : réduit la largeur à 65 % en échange d’une vitesse raquette accrue et de drops bonus.',
+    stats: [
+      { label: 'Durée', values: ['10 s', '12 s', '15 s', '17 s', '20 s'] },
+      {
+        label: 'Drop bonus',
+        values: ['10 % (cap 1)', '20 % (cap 1)', '30 % (cap 2)', '40 % (cap 2)', '50 % (cap 3)'],
+      },
+      { label: 'Vitesse', values: ['+20 %', '+40 %', '+60 %', '+80 %', '+100 %'] },
     ],
   },
   {
@@ -238,19 +286,69 @@ export const POWER_UPS: PowerUpSpec[] = [
     accent: '#ff64b4',
     sprite: '/assets/RebreakerReloaded/workshop/badge_extralife.png',
     previewSlug: 'extralife',
-    effect: 'Restaure des vies et repousse le plafond de cœurs (jaunes puis verts).',
-    levelDetails: [
-      '+1 vie · Plafond : 4 vies (débloque le 1er cœur jaune)',
-      '+2 vies · Plafond : 5 vies (jusqu’à 2 cœurs jaunes)',
-      '+3 vies · Plafond : 6 vies (3 cœurs jaunes)',
-      '+4 vies · Plafond : 7 vies (débloque le 1er cœur vert)',
-      '+6 vies · Plafond : 9 vies (3 cœurs verts maximum)',
+    effect: 'Restaure des vies et repousse le plafond de cœurs (rouges, jaunes puis verts).',
+    stats: [
+      { label: 'Plafond (6 niv.)', values: ['4 vies', '5 vies', '6 vies', '7 vies', '8 vies', '9 vies'] },
+      { label: 'Vies', values: ['+1 vie', '+2 vies', '+3 vies', '+4 vies', '+6 vies'] },
     ],
+  },
+  {
+    id: 'itemregen',
+    name: 'Item Brick Regen',
+    category: 'tactical',
+    accent: '#20ffb0',
+    sprite: '/assets/RebreakerReloaded/workshop/badge_regen.png',
+    effect: 'Réduit le temps de réapparition des briques Bonus sur le terrain.',
+    stats: [{ label: 'Recharge', values: ['30 s', '26 s', '23 s', '19 s', '15 s'] }],
+  },
+];
+
+export interface EndlessPerkSpec {
+  id: string;
+  name: string;
+  accent: string;
+  maxTier: number;
+  description: string;
+  tiers: string[];
+}
+
+export const ENDLESS_PERKS: EndlessPerkSpec[] = [
+  {
+    id: 'rerolls',
+    name: 'Draft Rerolls',
+    accent: '#50dcff',
+    maxTier: 3,
+    description: 'Ajoute des jetons de relance pour renouveler les propositions du draft roguelite.',
+    tiers: ['1 relance / run', '2 relances / run', '3 relances / run'],
+  },
+  {
+    id: 'shield',
+    name: 'Shield Recovery',
+    accent: '#32e18c',
+    maxTier: 3,
+    description: 'Déploie périodiquement un bouclier laser au bas de l’arène entre les vagues.',
+    tiers: ['Toutes les 5 vagues', 'Toutes les 4 vagues', 'Toutes les 3 vagues'],
+  },
+  {
+    id: 'score',
+    name: 'Score Overdrive',
+    accent: '#ffd73c',
+    maxTier: 5,
+    description: 'Augmente de façon permanente le multiplicateur de score et les récompenses en Endless.',
+    tiers: ['+10 %', '+20 %', '+30 %', '+40 %', '+50 %'],
+  },
+  {
+    id: 'lives',
+    name: 'Reinforced Chassis',
+    accent: '#f54173',
+    maxTier: 2,
+    description: 'Renforce la coque au lancement d’une run Endless avec des vies supplémentaires.',
+    tiers: ['+1 vie de départ', '+2 vies de départ'],
   },
 ];
 
 export interface BrickArchetype {
-  id: 'light' | 'medium' | 'hard' | 'special' | 'metal' | 'bomb' | 'turret' | 'lantern';
+  id: 'light' | 'medium' | 'hard' | 'special' | 'event' | 'metal' | 'bomb' | 'turret' | 'lantern';
   name: string;
   hp: string;
   score: string;
@@ -270,7 +368,7 @@ export const BRICK_ARCHETYPES: BrickArchetype[] = [
     border: '#8bffa0',
     tierColors: ['#3cdc5a', '#32f0ff', '#ff78f0', '#ffc332'],
     description:
-      'Brique standard détructible en 1 coup. Gagne +1 PV et de nouvelles teintes par palier d’armure en mode Endless.',
+      'Brique standard détructible en 1 coup. Gagne +1 PV et de nouvelles teintes par palier d’armure en Endless (1 à 9 PV configurables dans l’éditeur).',
   },
   {
     id: 'medium',
@@ -302,7 +400,17 @@ export const BRICK_ARCHETYPES: BrickArchetype[] = [
     color: '#ff28f0',
     border: '#ffa6fa',
     description:
-      'Libère une capsule Power-Up garantie (shader lucky.frag) puis se régénère automatiquement après 30s.',
+      'Libère une capsule Power-Up garantie (shader lucky.frag), se régénère automatiquement (30 s → 15 s) et est exclue de la condition de victoire.',
+  },
+  {
+    id: 'event',
+    name: 'Event',
+    hp: '1 PV',
+    score: '120 pts',
+    color: '#2ddceb',
+    border: '#9cf5ff',
+    description:
+      'Déclenche un événement d’arène dynamique (Pluie de météores, Flux temporel, Blackout, Gravité, EMP…) aléatoire ou choisi dans l’éditeur.',
   },
   {
     id: 'metal',
@@ -312,7 +420,7 @@ export const BRICK_ARCHETYPES: BrickArchetype[] = [
     color: '#b4c3d2',
     border: '#e1ebfa',
     description:
-      'Résiste aux balles classiques, à BigBall et aux bombes (brisable avec FireBall ou un Ultime). Conductrice : propage les éclairs de Storm aux briques métalliques adjacentes et électrocute leurs voisines.',
+      'Résiste aux balles classiques, à BigBall et aux bombes (brisable avec FireBall ou un Ultime). Conductrice : propage les éclairs de Storm aux voisines.',
   },
   {
     id: 'bomb',
@@ -323,7 +431,7 @@ export const BRICK_ARCHETYPES: BrickArchetype[] = [
     border: '#ffaa32',
     tierColors: ['#ff5014', '#ff2878'],
     description:
-      'Explose au contact en détruisant les briques voisines et déclenche des réactions en chaîne entre bombes.',
+      'Explose au contact (portée 1×1, 3×3 ou 5×5) en détruisant les briques voisines et déclenche des réactions en chaîne.',
   },
   {
     id: 'turret',
@@ -333,7 +441,7 @@ export const BRICK_ARCHETYPES: BrickArchetype[] = [
     color: '#e1284b',
     border: '#ff7a93',
     description:
-      'Brique offensive (Story & Level Maker) qui tire périodiquement des projectiles triangulaires vers la raquette.',
+      'Brique offensive (Story & Level Editor) qui tire périodiquement des projectiles triangulaires vers la raquette.',
   },
   {
     id: 'lantern',
@@ -343,7 +451,73 @@ export const BRICK_ARCHETYPES: BrickArchetype[] = [
     color: '#ffeb78',
     border: '#fff7c2',
     description:
-      'Émetteur de lumière dynamique (rayon 230 px) qui éclaire les niveaux sombres tant qu’elle reste intacte.',
+      'Émetteur de lumière 2D dynamique (rayon 230 px) qui éclaire les niveaux sombres tant qu’elle reste intacte.',
+  },
+];
+
+export interface StoryEnemySpec {
+  id: string;
+  name: string;
+  role: string;
+  accent: string;
+  sprite: string;
+  description: string;
+}
+
+export const STORY_ENEMIES: StoryEnemySpec[] = [
+  {
+    id: 'patrol_drone',
+    name: 'Patrol Drone',
+    role: 'Patrouille & Renforts',
+    accent: '#50dcff',
+    sprite: '/assets/RebreakerReloaded/enemies/patrol_drone.png',
+    description:
+      'Drone mobile qui balaie l’arène et émet un signal de détresse appelant des renforts à sa destruction.',
+  },
+  {
+    id: 'orbital_bumper',
+    name: 'Orbital Bumper',
+    role: 'Ricochet Cinétique',
+    accent: '#c85aff',
+    sprite: '/assets/RebreakerReloaded/enemies/orbital_bumper.png',
+    description:
+      'Pare-chocs orbital qui dévie la balle avec un boost de vitesse pour atteindre les lignes arrière.',
+  },
+  {
+    id: 'plasma_skirmisher',
+    name: 'Plasma Skirmisher',
+    role: 'Escorte Armée',
+    accent: '#a569ff',
+    sprite: '/assets/RebreakerReloaded/enemies/plasma_skirmisher.png',
+    description:
+      'Vaisseau léger qui patrouille le haut de l’arène et charge des tirs plasma ciblant la coque de la raquette.',
+  },
+  {
+    id: 'plasma_dasher',
+    name: 'Plasma Dasher',
+    role: 'Intercepteur',
+    accent: '#f54173',
+    sprite: '/assets/RebreakerReloaded/enemies/plasma_dasher.png',
+    description:
+      'Intercepteur rapide qui verrouille la position du joueur puis fonce vers la raquette après un télégraphe.',
+  },
+  {
+    id: 'top_weak_deflector',
+    name: 'Top-Weak Deflector',
+    role: 'Bouclier Directionnel',
+    accent: '#ffd73c',
+    sprite: '/assets/RebreakerReloaded/enemies/top_weak_deflector.png',
+    description:
+      'Blindage renvoyant violemment la balle par le bas et les flancs ; destructible uniquement par le dessus.',
+  },
+  {
+    id: 'hazard_zone',
+    name: 'Hazard Zone',
+    role: 'Anomalie Tactique',
+    accent: '#32e18c',
+    sprite: '/assets/RebreakerReloaded/enemies/hazard_zone.png',
+    description:
+      'Zone de perturbation déclenchant au passage Speed Surge, Glitch visuel, inclinaison caméra ou distorsion audio.',
   },
 ];
 
@@ -353,6 +527,7 @@ export interface UltimateSpec {
   category: string;
   codeName: string;
   color: string;
+  unlockNote: string;
   description: string;
   shader: string;
   previewSlug: string;
@@ -366,6 +541,7 @@ export const ULTIMATES: UltimateSpec[] = [
     category: 'DESTRUCTION / CHAIN REACTION',
     codeName: 'ExecutePlasmaOrb()',
     color: '#50dcff',
+    unlockNote: 'Débloqué en battant le Boss Plasma Dreadnought (1-B)',
     description:
       'Lance des orbes de plasma haute énergie qui vaporisent les briques au contact et se scindent en grappes d’orbes explosives à la détonation.',
     shader: 'plasma_orb.frag',
@@ -384,6 +560,7 @@ export const ULTIMATES: UltimateSpec[] = [
     category: 'ACOUSTIC SHOCKWAVE / LIGHT SHOW',
     codeName: 'ExecuteDiscoBall()',
     color: '#f54173',
+    unlockNote: 'Disponible au Workshop · Améliorable Niveaux 1 à 5',
     description:
       'Déclenche la fièvre disco : ondes de choc acoustiques depuis la raquette, projecteurs rotatifs, grosses balles arc-en-ciel dansantes et final boule à facettes.',
     shader: 'disco_ball.frag',
@@ -402,6 +579,7 @@ export const ULTIMATES: UltimateSpec[] = [
     category: 'SUPPORT / ORBITAL DROP',
     codeName: 'ExecutePowerUpRain()',
     color: '#ffd73c',
+    unlockNote: 'Disponible au Workshop · Améliorable Niveaux 1 à 5',
     description:
       'Invoque une pluie orbitale de capsules de power-ups améliorés sur toute la largeur de l’arène.',
     shader: 'lucky.frag',
@@ -420,7 +598,7 @@ export interface EngineModuleSpec {
   id: string;
   name: string;
   cmakeTarget: string;
-  targetType: 'Executable' | 'STATIC';
+  targetType: 'Executable' | 'STATIC' | 'SDK Umbrella';
   directory: string;
   color: string;
   deps: string[];
@@ -438,44 +616,45 @@ export const ENGINE_MODULES: EngineModuleSpec[] = [
     targetType: 'Executable',
     directory: 'Game/',
     color: '#50dcff',
-    deps: ['Engine', 'Render', 'Audio', 'Core'],
-    links: ['Engine', 'Render', 'Audio', 'Core'],
+    deps: ['RebreakerEngine::Engine'],
+    links: ['RebreakerEngine::Engine'],
     summary:
-      'Point d’entrée exécutable rassemblant toutes les scènes jouables, la génération de niveaux, la boucle de jeu et les contrôleurs d’interface.',
+      'Couche jeu complète consommant uniquement le SDK RebreakerEngine::Engine : toute la logique métier casse-brique, les scènes, le Boss multi-phases, l’éditeur et les cosmétiques.',
     highlights: [
-      'Scènes dédiées : MenuScene (TV CRT interactive), GameScene, EndlessScene, CustomGameScene, LevelSelectScene, EditorScene, StoryScene et PreviewScene.',
-      'Générateurs de niveaux découplés via ILevelGenerator : FileLevelGenerator (.txt) pour la campagne et ProceduralEndlessGenerator + RogueliteDraft pour le mode infini.',
-      'Contrôleurs UI factorisés : UIFactory, GameUIController (HUD/Pause) et SettingsUIController unifié (5 onglets) partagé entre le menu et la pause.',
-      'Gestion du contenu et méta-progression : BrickFactory, ScoreManager, LeaderboardManager, PlaylistManager, CheatManager et miniatures générées (LevelThumbnail).',
+      '9 composants métier (Ball, Paddle, PaddleDurability, Brick, PowerUp, Boss, BossProjectile, EnvironmentalProjectile, HazardZone) et 5 systèmes dédiés (Ball, Paddle, PowerUp, DynamicEvent, GameFeel).',
+      'Scènes complètes : IntroScene, MenuScene (TV CRT 9 chaînes), StoryMapScene, StoryScene (Zone 1 + Boss), EndlessScene, MiniGamesScene, EditorScene, RobostockScene (Strix Vault), ProfileScene et AchievementScene.',
+      'Combat & génération : BossStateMachine, PlasmaBossArena, Zone1Act3EncounterManager, ProceduralEndlessGenerator, RogueliteDraft et CampaignLevelConverter.',
+      'UI & méta-progression : GameplayHudFrame réactif, PostMatchSummaryState cinétique, CosmeticRenderer, AchievementManager (22 succès), LeaderboardManager v4 et SettingsUIController unifié.',
     ],
     keyClasses: [
       'Application',
       'MenuScene',
-      'GameScene',
+      'StoryScene',
+      'PlasmaBossArena',
+      'Zone1Act3EncounterManager',
       'EndlessScene',
       'EditorScene',
-      'PreviewScene',
-      'SettingsUIController',
-      'ProceduralEndlessGenerator',
-      'BrickFactory',
+      'MiniGamesScene',
+      'CosmeticRenderer',
+      'PowerUpManager',
     ],
   },
   {
     id: 'engine',
     name: 'Engine',
-    cmakeTarget: 'Engine',
-    targetType: 'STATIC',
+    cmakeTarget: 'RebreakerEngine::Engine',
+    targetType: 'SDK Umbrella',
     directory: 'Engine/',
     color: '#ffaf37',
     deps: ['Core', 'Render', 'Audio'],
-    links: ['Core', 'Render', 'Audio'],
+    links: ['RebreakerEngine::Core', 'RebreakerEngine::Render', 'RebreakerEngine::Audio'],
     summary:
-      'Cœur du moteur maison en C++20 : ECS Sparse-Set orienté données, systèmes temps réel, bus événementiel RAII, machine à états, inputs remappables et persistance JSON.',
+      'Moteur 2D C++20 standalone et réutilisable, sans aucune logique métier de jeu, installable en SDK CMake (find_package(RebreakerEngine)) avec le projet exemple Samples/HelloEngine.',
     highlights: [
-      'ECS maison (Registry, SparseSet, CommandBuffer différé, SystemManager) : 28 composants (physique, colliders, particules, trails, lumières, boss, UI) et 12 systèmes dédiés.',
-      'Systèmes gameplay & rendu : PhysicsSystem, BallSystem, PaddleSystem, PowerUpSystem, DynamicEventSystem, GameFeelSystem, ParticleSystem, AnimatorSystem, TweenSystem et UISystem.',
-      'Communication & cycle de vie : EventDispatcher typé avec ScopedSubscription RAII, SceneManager à transitions (StaticSnow / FadeBlack), StateMachine et GameContext.',
-      'Inputs & données : InputManager + InputRemapManager (clavier/manette), PlayerPrefs, ProfileManager, LoreManager, PowerUpConfig et GameRules persistés en JSON.',
+      'ECS Sparse-Set générationnel (Registry, SparseSet, CommandBuffer, SystemManager) embarquant 19 composants génériques (physique, colliders, caméra 2D, lumières, particules, trails, tweens, UI) et 7 systèmes intégrés.',
+      'Bus événementiel typé EventDispatcher avec abonnements RAII (ScopedSubscription), SceneManager à transitions (StaticSnow / FadeBlack) et StateMachine générique.',
+      'Entrées & confort : InputManager + InputRemapManager avec détection auto AZERTY/QWERTY, support manette complet, curseur virtuel et remapping clavier/manette temps réel.',
+      'Persistance & doc : PlayerPrefs, SaveNotifier, GameRules, TweenEffects, plus une API entièrement documentée sous Doxygen publiée sur GitHub Pages.',
     ],
     keyClasses: [
       'Registry',
@@ -484,33 +663,33 @@ export const ENGINE_MODULES: EngineModuleSpec[] = [
       'EventDispatcher',
       'ScopedSubscription',
       'SceneManager',
-      'StateMachine',
-      'GameContext',
       'InputRemapManager',
-      'ProfileManager',
+      'PlayerPrefs',
+      'StateMachine',
+      'UISystem',
     ],
   },
   {
     id: 'render',
     name: 'Render',
-    cmakeTarget: 'Render',
+    cmakeTarget: 'RebreakerEngine::Render',
     targetType: 'STATIC',
     directory: 'Render/',
     color: '#f54173',
     deps: ['Core'],
-    links: ['Core', 'SFML::Graphics', 'SFML::Window', 'SFML::System'],
+    links: ['Core', 'SFML::Graphics', 'SFML::Window', 'SFML::System', 'pl_mpeg'],
     summary:
-      'Couche d’abstraction graphique et fenêtrage au-dessus de SFML 3.0.2, isolant le reste du moteur des appels natifs et gérant le pipeline post-processing CRT.',
+      'Couche d’abstraction graphique au-dessus de SFML 3 : fenêtrage, éclairage 2D dynamique, pipeline post-processing CRT et lecture vidéo native.',
     highlights: [
-      'Encapsulation complète du fenêtrage (Window, WindowConfig) et de la traduction d’événements natifs SFML (InputTranslator) pour garder Engine indépendant.',
-      'Renderer avec viewport virtuel 1920×1080 indépendant de la résolution et surface offscreen CRT sf::RenderTexture 1390×910 MSAA 4×.',
-      'Pipeline PostProcessParams pilotant les 9 shaders GLSL (crt_preview, fx, menu_fx, plasma_orb, plasma, disco_ball, lucky, crack, scanner).',
-      'Types de rendu découplés : Vertex, BlendMode, PrimitiveType, Color et SceneTransitionType.',
+      'Renderer découplé avec viewport logique letterbox indépendant de la résolution, éclairage 2D dynamique (lumières ponctuelles et cônes) et surface offscreen CRT 1390×910 MSAA 4×.',
+      'Pipeline PostProcessParams pilotant 10 shaders GLSL (crt_preview, fx, menu_fx, pixel_noise, plasma_orb, plasma, disco_ball, lucky, crack, scanner).',
+      'Lecteur vidéo embarqué VideoPlayer basé sur pl_mpeg (décodage MPEG-1/MP2 intégré au SDK) pour les séquences animées.',
+      'Traduction complète des événements fenêtres, souris et manettes via Window et InputTranslator.',
     ],
     keyClasses: [
       'Renderer',
       'Window',
-      'WindowConfig',
+      'VideoPlayer',
       'InputTranslator',
       'PostProcessParams',
       'SceneTransitionType',
@@ -520,39 +699,39 @@ export const ENGINE_MODULES: EngineModuleSpec[] = [
   {
     id: 'audio',
     name: 'Audio',
-    cmakeTarget: 'Audio',
+    cmakeTarget: 'RebreakerEngine::Audio',
     targetType: 'STATIC',
     directory: 'Audio/',
     color: '#32e18c',
     deps: ['Core'],
     links: ['Core', 'SFML::Audio', 'SFML::System'],
     summary:
-      'Sous-système audio multi-bus thread-safe basé sur SFML Audio, conçu pour encaisser les rafales d’impacts arcade sans saturation ni coupure.',
+      'Mixeur audio multi-bus thread-safe sur SFML Audio, pensé pour encaisser les rafales d’impacts arcade et les transitions musicales fluides.',
     highlights: [
-      'AudioMixer multi-bus séparant Master, SFX et Music avec fondu musical progressif et modulation dynamique de pitch selon les combos.',
-      'Voice pooling pour les effets sonores simultanés afin d’éviter la saturation lors des MultiBall, Storm ou explosions en chaîne.',
-      'Streaming BGM protégé contre les accès concurrents (Vorbis) et synchronisation avec les barres de volume 10 LED.',
-      'Changement à chaud du périphérique audio de sortie directement depuis les paramètres sans redémarrer le jeu.',
+      'AudioMixer multi-bus séparant Master, SFX et Music avec fondu enchaîné (crossfades), ducking automatique et modulation de pitch selon les combos.',
+      'Filtre passe-bas dynamique pour le mode Édition (style Super Mario Maker) qui s’ouvre à pleine bande passante dès le lancement du playtest.',
+      'Voice pooling pour les effets simultanés, pitch warp temporel (événements d’arène) et reprise fiable des playlists après une pause prolongée.',
+      'Changement à chaud du périphérique audio de sortie directement depuis les paramètres sans redémarrer.',
     ],
     keyClasses: ['AudioMixer'],
   },
   {
     id: 'core',
     name: 'Core',
-    cmakeTarget: 'Core',
+    cmakeTarget: 'RebreakerEngine::Core',
     targetType: 'STATIC',
     directory: 'Core/',
     color: '#a569ff',
     deps: [],
     links: ['SFML::Graphics', 'SFML::Audio', 'SFML::System'],
     summary:
-      'Socle bas niveau sans dépendance interne, partagé par l’ensemble des autres modules pour le chargement des ressources et l’exécution asynchrone.',
+      'Socle bas niveau sans dépendance interne, partagé par tous les modules du SDK pour le cache de ressources, le multithreading et les courbes d’animation.',
     highlights: [
-      'ResourceManager<T> générique (header + .inl) centralisant le chargement, le cache mémoire et la durée de vie des textures, polices, shaders et buffers audio.',
-      'ThreadPool dédié aux tâches de fond et au préchargement asynchrone pour éviter les freezes lors des transitions de scènes.',
-      'Base commune linkée en PUBLIC par Audio, Render, Engine et Game, garantissant un graphe de dépendances acyclique.',
+      'ResourceManager synchrone/asynchrone avec file d’upload GPU pour précharger textures, polices, shaders et sons sans freeze.',
+      'ThreadPool dédié aux tâches de fond et chargements asynchrones lors des transitions de scènes.',
+      'Bibliothèque EasingFunctions pour des interpolations fluides dans le TweenSystem, le HUD et les animations de boss.',
     ],
-    keyClasses: ['ResourceManager<T>', 'ThreadPool'],
+    keyClasses: ['ResourceManager', 'ThreadPool', 'EasingFunctions'],
   },
 ];
 
@@ -560,31 +739,32 @@ export const EVOLUTION_COMPARISON = [
   {
     metric: 'Contexte',
     original: 'Projet d’école Bachelor · Équipe de 3',
-    reloaded: 'Projet personnel solo (PASCAL Noa)',
+    reloaded: 'Projet personnel solo (PASCAL Noa) · Release v1.1.0',
   },
   {
-    metric: 'Durée',
+    metric: 'Durée & Rythme',
     original: '2 semaines',
-    reloaded: '~7 mois · 240+ commits',
+    reloaded: '~8 mois · 311 commits · Releases Win / Linux / macOS',
   },
   {
     metric: 'Stack & Rendu',
     original: 'C++ / SFML 2 · Rendu 2D classique',
-    reloaded: 'C++20 / SFML 3.0.2 · 9 Shaders GLSL + TV CRT MSAA 4×',
+    reloaded: 'C++20 / SFML 3 · 10 Shaders GLSL · Éclairage 2D · TV CRT MSAA 4×',
   },
   {
     metric: 'Architecture',
     original: 'Premières bases ECS',
-    reloaded: '5 modules découplés, Sparse-Set ECS, RAII Events',
+    reloaded: 'SDK standalone RebreakerEngine (CMake + Doxygen) séparé du jeu',
   },
   {
     metric: 'Contenu',
     original: 'Campagne basique',
-    reloaded: 'Campagne, Endless, Level Maker, Workshop, 12 Power-Ups, 3 Ultimates',
+    reloaded:
+      'Story Zone 1 + Boss 1-B, Endless Roguelite, Level Editor & Strix Vault, Mini-Jeux, 62 cosmétiques, 13 Power-Ups multi-stats, 3 Ultimates',
   },
   {
-    metric: 'Tests',
+    metric: 'Qualité & Tests',
     original: 'Tests manuels',
-    reloaded: '155 tests doctest (2 122 assertions) + --smoke-test E2E',
+    reloaded: '254 tests doctest (> 4 300 assertions) · --smoke-test 10 scènes · CI 3 OS',
   },
 ];

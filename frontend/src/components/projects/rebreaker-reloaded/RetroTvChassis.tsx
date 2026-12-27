@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChannelId, TV_CHANNELS } from './data';
+import { ChannelId, REBREAKER_VERSION, TV_CHANNELS } from './data';
 import { ChevronLeft, ChevronRight, Power, Sparkles, Volume2, VolumeX } from 'lucide-react';
 
 interface RetroTvChassisProps {
@@ -135,8 +135,8 @@ export const RetroTvChassis: React.FC<RetroTvChassisProps> = ({
             <div className="rr-font-retro text-xl xl:text-2xl text-[#ffd73c] tracking-[0.14em] leading-none">
               REBREAKER RELOADED
             </div>
-            <div className="text-[9px] uppercase tracking-[0.26em] text-[#dcb446]/80 mt-1">
-              MODEL C++20 · SFML-3
+            <div className="text-[9px] uppercase tracking-[0.24em] text-[#dcb446]/80 mt-1">
+              {REBREAKER_VERSION} · C++20 · SFML-3
             </div>
           </div>
 

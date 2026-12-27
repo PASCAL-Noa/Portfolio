@@ -2,12 +2,15 @@ import React, { useState } from 'react';
 import {
   BRICK_ARCHETYPES,
   BrickArchetype,
+  ENDLESS_PERKS,
   getPreviewVideoUrl,
   POWER_UPS,
   PowerUpCategory,
+  STORY_ENEMIES,
 } from '../data';
 import { getAssetUrl } from '../../../../utils/imageUrl';
 import { CrtPreviewMonitor } from '../CrtPreviewMonitor';
+import { Zap } from 'lucide-react';
 
 interface WorkshopChannelProps {
   volume: number;
@@ -15,8 +18,11 @@ interface WorkshopChannelProps {
   onPlayBlip?: () => void;
 }
 
+type WorkshopTab = 'powerups' | 'perks' | 'bricks' | 'enemies';
+
 const BrickVisual: React.FC<{ brick: BrickArchetype }> = ({ brick }) => {
   const isSpecial = brick.id === 'special';
+  const isEvent = brick.id === 'event';
   const isMetal = brick.id === 'metal';
   const isBomb = brick.id === 'bomb';
   const isLantern = brick.id === 'lantern';
@@ -43,7 +49,10 @@ const BrickVisual: React.FC<{ brick: BrickArchetype }> = ({ brick }) => {
         <span className="w-[74px] h-4 rounded-[2px] border border-[#4e6074]/80 bg-white/10" />
       )}
 
-      {/* Glowing core dot for Bomb and Lantern (matching GameScene.cpp) */}
+      {/* Event brick lightning icon (matching EditorScene.cpp) */}
+      {isEvent && <Zap className="w-4 h-4 text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.9)]" />}
+
+      {/* Glowing core dot for Bomb and Lantern */}
       {(isBomb || isLantern) && (
         <span
           className="rounded-full"
@@ -74,7 +83,7 @@ export const WorkshopChannel: React.FC<WorkshopChannelProps> = ({
   onChangeVolume,
   onPlayBlip,
 }) => {
-  const [activeTab, setActiveTab] = useState<'powerups' | 'bricks'>('powerups');
+  const [activeTab, setActiveTab] = useState<WorkshopTab>('powerups');
   const [categoryFilter, setCategoryFilter] = useState<'all' | PowerUpCategory>('all');
   const [selectedPowerUpId, setSelectedPowerUpId] = useState<string>(POWER_UPS[0].id);
   const [upgradeLevel, setUpgradeLevel] = useState<number>(1);
@@ -87,43 +96,37 @@ export const WorkshopChannel: React.FC<WorkshopChannelProps> = ({
   const activePowerUp =
     POWER_UPS.find((p) => p.id === selectedPowerUpId) ?? POWER_UPS[0];
 
-  const activeLevelDescription = activePowerUp.levelDetails[upgradeLevel - 1];
+  const tabs: { id: WorkshopTab; label: string }[] = [
+    { id: 'powerups', label: 'Power-Ups' },
+    { id: 'perks', label: 'Endless Perks' },
+    { id: 'bricks', label: 'Briques' },
+    { id: 'enemies', label: 'Ennemis & Boss' },
+  ];
 
   return (
     <div className="max-w-6xl mx-auto space-y-4">
       {/* Sub-Tabs */}
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab('powerups');
-            onPlayBlip?.();
-          }}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider border transition-all cursor-pointer ${
-            activeTab === 'powerups'
-              ? 'bg-[#ffd73c]/20 border-[#ffd73c] text-[#ffd73c]'
-              : 'bg-black/30 border-white/15 text-slate-300 hover:text-white'
-          }`}
-        >
-          Power-Ups
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab('bricks');
-            onPlayBlip?.();
-          }}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider border transition-all cursor-pointer ${
-            activeTab === 'bricks'
-              ? 'bg-[#ffd73c]/20 border-[#ffd73c] text-[#ffd73c]'
-              : 'bg-black/30 border-white/15 text-slate-300 hover:text-white'
-          }`}
-        >
-          Briques
-        </button>
+      <div className="flex flex-wrap items-center gap-2">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => {
+              setActiveTab(tab.id);
+              onPlayBlip?.();
+            }}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider border transition-all cursor-pointer ${
+              activeTab === tab.id
+                ? 'bg-[#ffd73c]/20 border-[#ffd73c] text-[#ffd73c]'
+                : 'bg-black/30 border-white/15 text-slate-300 hover:text-white'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
-      {activeTab === 'powerups' ? (
+      {activeTab === 'powerups' && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
           {/* Left Column: Power-Up Selection Grid */}
           <div className="xl:col-span-5 rounded-xl border border-white/10 bg-[#0d121d] p-4 space-y-3">
@@ -154,7 +157,7 @@ export const WorkshopChannel: React.FC<WorkshopChannelProps> = ({
               ))}
             </div>
 
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-3 gap-2">
               {filteredPowerUps.map((p) => {
                 const isSelected = p.id === activePowerUp.id;
                 return (
@@ -165,7 +168,7 @@ export const WorkshopChannel: React.FC<WorkshopChannelProps> = ({
                       setSelectedPowerUpId(p.id);
                       onPlayBlip?.();
                     }}
-                    className="group rounded-lg p-2.5 border text-center transition-all cursor-pointer flex flex-col items-center gap-2"
+                    className="group rounded-lg p-2 border text-center transition-all cursor-pointer flex flex-col items-center gap-1.5"
                     style={{
                       backgroundColor: isSelected ? `${p.accent}20` : 'rgba(255,255,255,0.02)',
                       borderColor: isSelected ? p.accent : 'rgba(255,255,255,0.1)',
@@ -175,7 +178,7 @@ export const WorkshopChannel: React.FC<WorkshopChannelProps> = ({
                     <img
                       src={getAssetUrl(p.sprite)}
                       alt={p.name}
-                      className="w-11 h-11 object-contain group-hover:scale-110 transition-transform"
+                      className="w-10 h-10 object-contain group-hover:scale-110 transition-transform"
                       loading="lazy"
                     />
                     <div className="text-[11px] font-bold text-white truncate w-full">
@@ -187,7 +190,7 @@ export const WorkshopChannel: React.FC<WorkshopChannelProps> = ({
             </div>
           </div>
 
-          {/* Right Column: Live Video Preview & Dynamic Level Specs */}
+          {/* Right Column: Live Video Preview & Multi-Stat Upgrade Modules */}
           <div
             className="xl:col-span-7 rounded-xl border p-4 sm:p-5 bg-[#101521] space-y-4"
             style={{ borderColor: `${activePowerUp.accent}55` }}
@@ -214,39 +217,165 @@ export const WorkshopChannel: React.FC<WorkshopChannelProps> = ({
               </div>
             </div>
 
-            <CrtPreviewMonitor
-              videoUrl={getPreviewVideoUrl(activePowerUp.previewSlug, upgradeLevel)}
-              title={activePowerUp.name}
-              level={upgradeLevel}
-              accent={activePowerUp.accent}
-              volume={volume}
-              onChangeVolume={onChangeVolume}
-              onChangeLevel={(lvl) => {
-                setUpgradeLevel(lvl);
-                onPlayBlip?.();
-              }}
-            />
+            {activePowerUp.previewSlug ? (
+              <CrtPreviewMonitor
+                videoUrl={getPreviewVideoUrl(activePowerUp.previewSlug, upgradeLevel)}
+                title={activePowerUp.name}
+                level={upgradeLevel}
+                accent={activePowerUp.accent}
+                volume={volume}
+                onChangeVolume={onChangeVolume}
+                onChangeLevel={(lvl) => {
+                  setUpgradeLevel(lvl);
+                  onPlayBlip?.();
+                }}
+              />
+            ) : (
+              /* Passive module without video clip: direct LVL 1-5 selector */
+              <div className="grid grid-cols-5 gap-1.5">
+                {[1, 2, 3, 4, 5].map((tier) => {
+                  const isActive = tier === upgradeLevel;
+                  return (
+                    <button
+                      key={tier}
+                      type="button"
+                      onClick={() => {
+                        setUpgradeLevel(tier);
+                        onPlayBlip?.();
+                      }}
+                      className="py-2 rounded-lg border text-center transition-all cursor-pointer rr-font-retro text-lg leading-none"
+                      style={{
+                        backgroundColor: isActive
+                          ? `${activePowerUp.accent}26`
+                          : 'rgba(255,255,255,0.03)',
+                        borderColor: isActive ? activePowerUp.accent : 'rgba(255,255,255,0.12)',
+                        color: isActive ? activePowerUp.accent : '#94a3b8',
+                      }}
+                    >
+                      LVL {tier}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
-            {/* Dynamic Per-Level Stat Box */}
-            <div
-              className="rounded-lg border p-3.5 bg-black/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-              style={{ borderColor: `${activePowerUp.accent}40` }}
-            >
-              <span
-                className="rr-font-retro text-xl leading-none shrink-0"
-                style={{ color: activePowerUp.accent }}
+            {/* v1.1.0 Multi-Stat Independent Upgrade Modules */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                <span>Modules d&apos;amélioration indépendants</span>
+                <span style={{ color: activePowerUp.accent }}>Palier LVL {upgradeLevel}</span>
+              </div>
+
+              <div
+                className={`grid grid-cols-1 gap-2.5 ${
+                  activePowerUp.stats.length >= 3
+                    ? 'sm:grid-cols-3'
+                    : activePowerUp.stats.length === 2
+                    ? 'sm:grid-cols-2'
+                    : 'sm:grid-cols-1'
+                }`}
               >
-                NIVEAU {upgradeLevel}
-              </span>
-              <span className="text-xs sm:text-sm text-slate-100 font-medium sm:text-right">
-                {activeLevelDescription}
-              </span>
+                {activePowerUp.stats.map((stat) => {
+                  const idx = Math.min(upgradeLevel - 1, stat.values.length - 1);
+                  const currentVal = stat.values[idx];
+                  const hasTier6 = stat.values.length > 5;
+                  return (
+                    <div
+                      key={stat.label}
+                      className="rounded-lg border p-3 bg-black/40 space-y-2"
+                      style={{ borderColor: `${activePowerUp.accent}35` }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                          {stat.label}
+                        </span>
+                        <span
+                          className="rr-font-retro text-xl leading-none"
+                          style={{ color: activePowerUp.accent }}
+                        >
+                          {currentVal}
+                        </span>
+                      </div>
+
+                      {/* Segmented stat level pips */}
+                      <div className="flex items-center gap-1">
+                        {stat.values.map((val, pipIdx) => {
+                          const lit = pipIdx <= idx;
+                          return (
+                            <span
+                              key={`${stat.label}-${pipIdx}`}
+                              className="flex-1 h-1.5 rounded-[1px]"
+                              title={`Niv. ${pipIdx + 1} : ${val}`}
+                              style={{
+                                backgroundColor: lit
+                                  ? activePowerUp.accent
+                                  : 'rgba(255,255,255,0.12)',
+                              }}
+                            />
+                          );
+                        })}
+                      </div>
+
+                      {hasTier6 && (
+                        <div className="text-[10px] text-slate-400">
+                          Max niv. 6 :{' '}
+                          <span className="text-slate-200 font-semibold">
+                            {stat.values[stat.values.length - 1]}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
-      ) : (
-        /* Brick Archetypes Grid (8 authentic game bricks) */
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      )}
+
+      {activeTab === 'perks' && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          {ENDLESS_PERKS.map((perk) => (
+            <div
+              key={perk.id}
+              className="rounded-xl border border-white/10 bg-[#0d1320] p-4 flex flex-col justify-between gap-3"
+            >
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h3
+                    className="rr-font-retro text-2xl leading-none"
+                    style={{ color: perk.accent }}
+                  >
+                    {perk.name}
+                  </h3>
+                  <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-300">
+                    {perk.maxTier} paliers
+                  </span>
+                </div>
+                <p className="text-xs text-slate-300 leading-relaxed">{perk.description}</p>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/5">
+                {perk.tiers.map((tierLabel, idx) => (
+                  <span
+                    key={tierLabel}
+                    className="text-[11px] px-2 py-0.5 rounded bg-black/40 border border-white/10 text-slate-200"
+                  >
+                    <span className="font-bold mr-1" style={{ color: perk.accent }}>
+                      T{idx + 1}
+                    </span>
+                    {tierLabel}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {activeTab === 'bricks' && (
+        /* Brick Archetypes Grid (9 authentic v1.1.0 bricks, zero text on bricks) */
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {BRICK_ARCHETYPES.map((brick) => (
             <div
               key={brick.id}
@@ -292,6 +421,73 @@ export const WorkshopChannel: React.FC<WorkshopChannelProps> = ({
               )}
             </div>
           ))}
+        </div>
+      )}
+
+      {activeTab === 'enemies' && (
+        <div className="space-y-4">
+          {/* Boss 1-B Spotlight Card */}
+          <div className="rounded-xl border border-[#f54173]/45 bg-[#0e1322] p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <div className="md:col-span-4 flex items-center justify-center rounded-lg bg-[#070a14] border border-white/10 p-4">
+              <img
+                src={getAssetUrl('/assets/RebreakerReloaded/enemies/plasma_dreadnought.png')}
+                alt="Plasma Dreadnought"
+                className="max-h-28 w-auto object-contain drop-shadow-[0_0_18px_rgba(245,65,115,0.45)]"
+              />
+            </div>
+            <div className="md:col-span-8 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="rr-font-retro text-3xl text-white leading-none">
+                  PLASMA DREADNOUGHT (1-B)
+                </h3>
+                <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#f54173]/20 border border-[#f54173]/60 text-[#f54173]">
+                  Boss Zone 1 · 300 PV · 3 Phases
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Boss spatial multi-phases en fin de Zone 1 : capture et expulsion gravitationnelle
+                des balles, pluies de météores, bumpers hexagonaux et portes relais mobiles,
+                changements de formation et séquence Final Stand avec bumpers kamikazes. Sa défaite
+                débloque l&apos;Ultime <strong className="text-[#50dcff]">Plasma Orb</strong>.
+              </p>
+            </div>
+          </div>
+
+          {/* 6 Editor & Story Mobs / Obstacles */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {STORY_ENEMIES.map((enemy) => (
+              <div
+                key={enemy.id}
+                className="rounded-xl border border-white/10 bg-[#0d1320] p-4 space-y-3"
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-14 h-12 rounded-lg border flex items-center justify-center shrink-0 bg-[#070b14] p-1.5"
+                    style={{ borderColor: `${enemy.accent}55` }}
+                  >
+                    <img
+                      src={getAssetUrl(enemy.sprite)}
+                      alt={enemy.name}
+                      className="max-w-full max-h-full object-contain"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <div
+                      className="text-[10px] font-bold uppercase tracking-wider truncate"
+                      style={{ color: enemy.accent }}
+                    >
+                      {enemy.role}
+                    </div>
+                    <h3 className="rr-font-retro text-2xl text-white leading-none truncate">
+                      {enemy.name}
+                    </h3>
+                  </div>
+                </div>
+                <p className="text-xs text-slate-300 leading-relaxed">{enemy.description}</p>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>
